@@ -6,7 +6,7 @@ Flit dla Linuksa: bezpośrednie, szyfrowane przesyłanie plików z Windows, Andr
 
 > **Wersja beta.** Flit nie przeszedł niezależnego audytu bezpieczeństwa. Nie przesyłaj poufnych danych ani jedynych kopii plików.
 
-**Wersja: 0.4.0-beta** · [Pobierz](https://3mmajestic.github.io/MOST-Website/download/) · [Historia wersji](CHANGELOG.md)
+**Wersja: 0.4.0-beta** · [Pobierz](https://3mmajestic.github.io/Flit-Website/download/) · [Historia wersji](CHANGELOG.md)
 
 To aplikacja z [`windows/`](../windows/README.pl.md) z własnym oknem i częścią systemową. Ma te same ekrany, szyfrowanie i protokół.
 

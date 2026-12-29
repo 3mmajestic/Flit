@@ -6,7 +6,7 @@ Flit Android to wersja Flit na Androida: bezpośrednie, szyfrowane przesyłanie 
 
 > **Wersja beta.** Flit jest wciąż testowany i nie przeszedł niezależnego audytu bezpieczeństwa. Każda nowa wersja zaczyna od ostrzeżenia o ryzyku. Nie przesyłaj poufnych danych ani jedynych kopii plików.
 
-**Aktualna wersja: 0.4.0-beta** · [Pobierz](https://3mmajestic.github.io/MOST-Website/download/) · [Dziennik rozwoju](https://3mmajestic.github.io/MOST-Website/devlog/android/) · [Historia wersji przed 0.3.19](CHANGELOG.md) · [English](README.md)
+**Aktualna wersja: 0.4.0-beta** · [Pobierz](https://3mmajestic.github.io/Flit-Website/download/) · [Dziennik rozwoju](https://3mmajestic.github.io/Flit-Website/devlog/android/) · [Historia wersji przed 0.3.19](CHANGELOG.md) · [English](README.md)
 
 ## Co już działa
 
@@ -34,11 +34,11 @@ Historia zmian każdej wersji jest w aplikacji: **Ustawienia → O aplikacji →
 
 ## Budowanie i testowanie
 
-GitHub Actions uruchamia analizę i testy Flutter, buduje APK w trybie release podpisany stałym kluczem Flit z sekretów repozytorium i publikuje go jako wersję beta w [Releases](https://github.com/3mmajestic/MOST-Project/releases). Bez tych sekretów APK jest podpisany kluczem debug i służy tylko do testów lokalnych.
+GitHub Actions uruchamia analizę i testy Flutter, buduje APK w trybie release podpisany stałym kluczem Flit z sekretów repozytorium i publikuje go jako wersję beta w [Releases](https://github.com/3mmajestic/Flit/releases). Bez tych sekretów APK jest podpisany kluczem debug i służy tylko do testów lokalnych.
 
 Uruchom workflow w **Actions → Flit Android · CI and release build → Run workflow** i pobierz artefakt `MOST-Android-build`.
 
-Pracuj w folderze `android` repozytorium MOST-Project (kod wspólny z Windows jest w `../shared`). Lokalnie potrzebujesz Flutter 3.32.8, Android SDK i Java 17.
+Pracuj w folderze `android` repozytorium Flit (kod wspólny z Windows jest w `../shared`). Lokalnie potrzebujesz Flutter 3.32.8, Android SDK i Java 17.
 
 ```bash
 flutter create --platforms=android --project-name most --org pl.majestic --no-pub generated

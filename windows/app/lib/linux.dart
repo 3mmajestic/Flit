@@ -1,7 +1,7 @@
 part of 'main.dart';
 
 // Everything only the Linux app needs. It is the app of windows/ with its own
-// native window (MOST-Project/linux). The other files call this one behind
+// native window (linux/). The other files call this one behind
 // Platform.isLinux or linuxApp, so Windows keeps its own paths.
 
 // Numbers of the Linux app. CI builds and publishes with them.
@@ -347,7 +347,7 @@ class KeyringVault implements SeedVault {
 
 // Linux packages are installed by the user, so the app only tells that a newer
 // one is published. It downloads nothing and opens a page with a fixed address.
-const linuxDownloadPage = 'https://3mmajestic.github.io/MOST-Website/download/';
+const linuxDownloadPage = 'https://3mmajestic.github.io/Flit-Website/download/';
 final _linuxTag = RegExp(r'^linux-(\d{1,3}\.\d{1,3}\.\d{1,3}(?:-[a-z0-9]{1,12})?)-b(\d{1,9})$');
 
 typedef LinuxRelease = ({String version, int build});

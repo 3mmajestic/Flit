@@ -1,6 +1,6 @@
 part of 'main.dart';
 
-// The session handshake of both apps, one copy (MOST-Project/shared):
+// The session handshake of both apps, one copy (shared/):
 // key exchange (handshake.dart), identity and trusted devices (trust.dart),
 // QR pairing, approval and the encrypted frame loop (secure_session.dart).
 // It runs on the app's state; each app provides the same fields and

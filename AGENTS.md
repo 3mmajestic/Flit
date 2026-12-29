@@ -1,6 +1,6 @@
 # Flit: zasady pracy dla agentów
 
-Flit (dawniej MOST) przesyła pliki i tekst między Windows, Androidem i Linuksem w sieci lokalnej, z szyfrowaniem. Bez kont, chmury, reklam i telemetrii. Wersje rozwojowe. Strona projektu jest w osobnym repozytorium, [MOST-Website](https://github.com/3mmajestic/MOST-Website).
+Flit (dawniej MOST) przesyła pliki i tekst między Windows, Androidem i Linuksem w sieci lokalnej, z szyfrowaniem. Bez kont, chmury, reklam i telemetrii. Wersje rozwojowe. Strona projektu jest w osobnym repozytorium, [Flit-Website](https://github.com/3mmajestic/Flit-Website).
 
 Te zasady obowiązują każdego agenta, który zmienia to repozytorium. Do właściciela pisz po polsku, krótko i konkretnie.
 
@@ -49,8 +49,10 @@ Zależą od nich aktualizacje i łączność z zainstalowanymi wersjami. Nie zmi
 - `pl.majestic.most`, `most.exe` i ProductName w zasobach Windows,
 - tekstów protokołu (`MOST…`, `most://`, `most-discovery-1`, `transfer-v1`, `identity-v3`) i portów 45873 i 45874,
 - folderów `MOST-xxxx`, plików `.most-part`, `%LOCALAPPDATA%\MOST\update` i kluczy ustawień,
-- tagów i nazw plików wydań, nazwy tego repozytorium i adresu aktualizacji,
+- tagów i nazw plików wydań,
 - klucza podpisu i `updatePublicKey`.
+
+Repozytoria nazywają się od 30.12.2026 `Flit` i `Flit-Website` (decyzja właściciela). Aktualizatory porównują dokładny adres plików (`updateDownloads`), więc każda następna zmiana nazwy znów odcięłaby zainstalowane wersje. Nie zakładaj repozytoriów o starych nazwach `MOST-Project` i `MOST-Website`: przestałyby działać przekierowania ze starych linków.
 
 Nowe pola protokołu są opcjonalne i ogłaszane flagą. Starsza wersja nie może dostać komunikatu, którego nie zna.
 
