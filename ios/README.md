@@ -9,7 +9,7 @@ The iPhone app is the mobile app shared with Android: the screens in `../android
 | `app/pubspec.yaml` | The Android packages, with mobile_scanner 7 (Apple Vision) |
 | `app/integration_test/ios_test.dart` | Tests that run in the iPhone simulator on CI |
 
-`.github/workflows/ios.yml` generates the scaffold, analyses the code, runs the tests in a simulator and builds an **unsigned** `MOST-iOS-unsigned.ipa`. It starts after a push to a `claude/ios-…` branch or by hand, and publishes nothing. When GitHub has no free Mac, `codemagic.yaml` in the root runs the same steps on codemagic.io, started by hand; change both together. The app has not been tested on a real iPhone yet.
+`.github/workflows/ios.yml` generates the scaffold, analyses the code, runs the tests in a simulator and builds an **unsigned** `MOST-iOS-unsigned.ipa`. It starts after a push to a `claude/ios-…` branch or by hand, and publishes nothing. When GitHub has no free Mac, `codemagic.yaml` in the root runs the same steps on codemagic.io, started by hand; change both together. An iPhone 13 Pro with iOS 26 has run it: it finds Windows and Android devices and sends and receives files and text. Not tested yet: Linux, other iPhones and iPads, older iOS versions.
 
 ## Limits of iOS
 
