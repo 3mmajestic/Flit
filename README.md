@@ -4,7 +4,7 @@
 
 Flit sends files and text straight between your computers and phones over the local network. Everything is encrypted end to end, and there are no accounts, cloud, ads or telemetry.
 
-[**Download**](https://3mmajestic.github.io/MOST-Website/download/) · [Website](https://3mmajestic.github.io/MOST-Website/) · [Demo in the browser](https://3mmajestic.github.io/MOST-Website/demo/) · [Security](https://3mmajestic.github.io/MOST-Website/security/) · [Polski](README.pl.md)
+[**Download**](https://3mmajestic.github.io/Flit-Website/download/) · [Website](https://3mmajestic.github.io/Flit-Website/) · [Demo in the browser](https://3mmajestic.github.io/Flit-Website/demo/) · [Security](https://3mmajestic.github.io/Flit-Website/security/) · [Polski](README.pl.md)
 
 ![The Flit window on a computer with three files and two chosen devices, and a phone sending a file at 64%](docs/images/en/hero.png)
 
@@ -14,10 +14,10 @@ Flit sends files and text straight between your computers and phones over the lo
 
 | System | Status | Get it |
 | --- | --- | --- |
-| Windows 10 and 11 | Beta, updates itself | [ZIP](https://3mmajestic.github.io/MOST-Website/download/#windows) |
-| Android | Beta, updates itself | [APK](https://3mmajestic.github.io/MOST-Website/download/#android) |
-| Linux (x86-64) | Beta, tells you about new versions | [DEB or TAR.GZ](https://3mmajestic.github.io/MOST-Website/download/#linux) |
-| iPhone | Test version. It works on a real iPhone, with a few known bugs. You sign and install it yourself, outside the App Store | [IPA](https://3mmajestic.github.io/MOST-Website/download/#ios) |
+| Windows 10 and 11 | Beta, updates itself | [ZIP](https://3mmajestic.github.io/Flit-Website/download/#windows) |
+| Android | Beta, updates itself | [APK](https://3mmajestic.github.io/Flit-Website/download/#android) |
+| Linux (x86-64) | Beta, tells you about new versions | [DEB or TAR.GZ](https://3mmajestic.github.io/Flit-Website/download/#linux) |
+| iPhone | Test version. It works on a real iPhone, with a few known bugs. You sign and install it yourself, outside the App Store | [IPA](https://3mmajestic.github.io/Flit-Website/download/#ios) |
 
 ## How it works
 
@@ -53,7 +53,7 @@ Flit sends files and text straight between your computers and phones over the lo
 - A remembered device proves itself with an Ed25519 signature. The keys are protected by the system: DPAPI, Android Keystore, the iPhone Keychain or the Linux keyring when there is one.
 - The history is off by default and never keeps copies of files.
 
-The details and the limits are on the [Security](https://3mmajestic.github.io/MOST-Website/security/) page. The cryptography has not had an independent audit.
+The details and the limits are on the [Security](https://3mmajestic.github.io/Flit-Website/security/) page. The cryptography has not had an independent audit.
 
 ## Why MOST?
 
@@ -74,7 +74,7 @@ The files in `shared/` are `part of 'main.dart'` in all apps. The workflows copy
 
 ## Build and releases
 
-A push to `main` runs Flutter analysis and all tests, then builds the app. A signed beta version is published as a pre-release in [Releases](https://github.com/3mmajestic/MOST-Project/releases), from where the Windows and Android apps update themselves; the Linux app only tells that there is a new version. Publishing needs these repository secrets:
+A push to `main` runs Flutter analysis and all tests, then builds the app. A signed beta version is published as a pre-release in [Releases](https://github.com/3mmajestic/Flit/releases), from where the Windows and Android apps update themselves; the Linux app only tells that there is a new version. Publishing needs these repository secrets:
 
 - Windows and Linux: `UPDATE_KEYSTORE_BASE64`, `UPDATE_KEYSTORE_PASSWORD`
 - Android: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`

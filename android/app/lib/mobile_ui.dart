@@ -471,7 +471,7 @@ extension _Mobile on MostHomeState {
     ActionTile(key: const ValueKey('about-news'), glyph: Glyph.clock, chevron: true,
       label: tr('Etap rozwoju i dziennik zmian', 'Development stage and changelog'), onPressed: () => openPage('changelog')),
     card([
-      SelectableText('https://3mmajestic.github.io/MOST-Website/', style: TextStyle(color: look.accent, fontWeight: FontWeight.w700)),
+      SelectableText('https://3mmajestic.github.io/Flit-Website/', style: TextStyle(color: look.accent, fontWeight: FontWeight.w700)),
       const SizedBox(height: 10),
       quiet(tr('Prototyp bez audytu. Korzystaj z zaufanej sieci i plików bez poufnych danych.',
         'Unaudited prototype. Use a trusted network and non-sensitive files.')),

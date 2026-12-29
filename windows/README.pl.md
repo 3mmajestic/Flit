@@ -6,7 +6,7 @@ Flit dla Windows: bezpośrednie, szyfrowane przesyłanie plików z Androidem i i
 
 > **Wersja beta.** Flit jest wciąż testowany i nie przeszedł niezależnego audytu bezpieczeństwa. Każda nowa wersja zaczyna od ostrzeżenia o ryzyku. Nie przesyłaj poufnych danych ani jedynych kopii plików.
 
-**Aktualna wersja: 0.4.0-beta** · [Pobierz](https://3mmajestic.github.io/MOST-Website/download/) · [Dziennik rozwoju](https://3mmajestic.github.io/MOST-Website/devlog/windows/) · [Plan rozwoju](https://3mmajestic.github.io/MOST-Website/roadmap/) · [Historia wersji](CHANGELOG.md)
+**Aktualna wersja: 0.4.0-beta** · [Pobierz](https://3mmajestic.github.io/Flit-Website/download/) · [Dziennik rozwoju](https://3mmajestic.github.io/Flit-Website/devlog/windows/) · [Plan rozwoju](https://3mmajestic.github.io/Flit-Website/roadmap/) · [Historia wersji](CHANGELOG.md)
 
 ## Co już działa
 
@@ -42,9 +42,9 @@ Flit dla Windows: bezpośrednie, szyfrowane przesyłanie plików z Androidem i i
 
 ## Budowanie i testy
 
-Każdy push do `main`, który zmienia `windows/` albo `shared/`, uruchamia [workflow Windows](https://github.com/3mmajestic/MOST-Project/actions/workflows/windows.yml): analizę Fluttera, wszystkie testy, kompilację Windows i podpisaną paczkę publikowaną jako wersja testowa w [Releases](https://github.com/3mmajestic/MOST-Project/releases). Uruchomiony ręcznie z opcją `snapshots` robi też zrzuty ekranów.
+Każdy push do `main`, który zmienia `windows/` albo `shared/`, uruchamia [workflow Windows](https://github.com/3mmajestic/Flit/actions/workflows/windows.yml): analizę Fluttera, wszystkie testy, kompilację Windows i podpisaną paczkę publikowaną jako wersja testowa w [Releases](https://github.com/3mmajestic/Flit/releases). Uruchomiony ręcznie z opcją `snapshots` robi też zrzuty ekranów.
 
-Kompilację lokalną robi się w folderze `windows` repozytorium MOST-Project (kod wspólny z Androidem jest w `../shared`). Potrzebny jest Flutter 3.32.8 i Visual Studio z „Desktop development with C++”:
+Kompilację lokalną robi się w folderze `windows` repozytorium Flit (kod wspólny z Androidem jest w `../shared`). Potrzebny jest Flutter 3.32.8 i Visual Studio z „Desktop development with C++”:
 
 ```powershell
 # NASM (nasm.exe) musi być w PATH

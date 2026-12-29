@@ -1,6 +1,6 @@
 # MOST Android · version history (0.2.3 – 0.3.18)
 
-Newer versions are listed in the app (Settings → About → Changelog) and on the [Android devlog](https://3mmajestic.github.io/MOST-Website/devlog/android/).
+Newer versions are listed in the app (Settings → About → Changelog) and on the [Android devlog](https://3mmajestic.github.io/Flit-Website/devlog/android/).
 
 ## 0.3.18-dev · Resuming and reliability
 
