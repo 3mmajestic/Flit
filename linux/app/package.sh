@@ -23,7 +23,7 @@ mkdir -p "$root/usr/share/icons"
 cp -r "$bundle/data/icons/hicolor" "$root/usr/share/icons/"
 cp app/pl.majestic.most.desktop "$root/usr/share/applications/"
 {
-  printf 'Flit (MOST)\nhttps://github.com/3mmajestic/MOST-Project\n\n'
+  printf 'Flit (MOST)\nhttps://github.com/3mmajestic/Flit\n\n'
   cat ../LICENSE
   printf '\nThe fonts Bricolage Grotesque and DM Sans are under the SIL Open Font License 1.1.\nTheir texts are in /usr/lib/flit-transfer/data/flutter_assets/fonts.\n'
 } > "$root/usr/share/doc/flit-transfer/copyright"
@@ -46,7 +46,7 @@ Architecture: amd64
 Maintainer: 3mmajestic <369495919+3mmajestic@users.noreply.github.com>
 Installed-Size: $(du -sk "$root/usr" | cut -f1)
 Depends: libc6 (>= $glibc), libstdc++6, libgtk-3-0t64 | libgtk-3-0, libsecret-1-0, libayatana-appindicator3-1, libgl1, libegl1, python3, xdg-utils, zenity | kdialog | qarma
-Homepage: https://3mmajestic.github.io/MOST-Website/
+Homepage: https://3mmajestic.github.io/Flit-Website/
 Description: Send files and text between devices on the local network
  Flit connects Linux, Windows and Android devices directly, encrypted from end
  to end, without accounts and without a cloud. This is a development version

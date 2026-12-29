@@ -6,7 +6,7 @@ Flit for Linux: direct, encrypted file transfer with Windows, Android and other 
 
 > **Beta version.** Flit has not had an independent security audit. Do not send confidential data or the only copy of a file.
 
-**Version: 0.4.0-beta** · [Download](https://3mmajestic.github.io/MOST-Website/download/) · [Version history](CHANGELOG.md)
+**Version: 0.4.0-beta** · [Download](https://3mmajestic.github.io/Flit-Website/download/) · [Version history](CHANGELOG.md)
 
 This is the app of [`windows/`](../windows/README.md) with a window and a system side of its own. The screens, encryption and protocol are the same.
 

@@ -38,7 +38,7 @@ Copy-Item app/windows/most_clipboard.h $runner -Force
 Copy-Item app/assets/most.ico "$runner/resources/app_icon.ico" -Force
 Copy-Item app/lib/*.dart generated/lib/ -Force
 Copy-Item app/test/*.dart generated/test/ -Force
-# The code shared with Android (MOST-Project/shared).
+# The code shared with Android (shared/).
 Copy-Item ../shared/lib/*.dart generated/lib/ -Force
 Copy-Item ../shared/test/*.dart generated/test/ -Force
 # The letters of the interface. The template's pubspec ends with "flutter:".

@@ -6,7 +6,7 @@ Flit for Windows: direct, encrypted file sharing with Android and other computer
 
 > **Beta version.** Flit is still being tested and has not had an independent security audit. Every new version starts with a risk warning. Do not send confidential data or the only copy of a file.
 
-**Current version: 0.4.0-beta** · [Download](https://3mmajestic.github.io/MOST-Website/download/) · [Devlog](https://3mmajestic.github.io/MOST-Website/devlog/windows/) · [Roadmap](https://3mmajestic.github.io/MOST-Website/roadmap/) · [Version history](CHANGELOG.md)
+**Current version: 0.4.0-beta** · [Download](https://3mmajestic.github.io/Flit-Website/download/) · [Devlog](https://3mmajestic.github.io/Flit-Website/devlog/windows/) · [Roadmap](https://3mmajestic.github.io/Flit-Website/roadmap/) · [Version history](CHANGELOG.md)
 
 ## What works today
 
@@ -42,9 +42,9 @@ Flit for Windows: direct, encrypted file sharing with Android and other computer
 
 ## Build and test
 
-Every push to `main` that changes `windows/` or `shared/` runs the [Windows workflow](https://github.com/3mmajestic/MOST-Project/actions/workflows/windows.yml): Flutter analysis, all tests, a Windows build and a signed package published as a pre-release in [Releases](https://github.com/3mmajestic/MOST-Project/releases). Running it by hand with `snapshots` set also renders screen snapshots.
+Every push to `main` that changes `windows/` or `shared/` runs the [Windows workflow](https://github.com/3mmajestic/Flit/actions/workflows/windows.yml): Flutter analysis, all tests, a Windows build and a signed package published as a pre-release in [Releases](https://github.com/3mmajestic/Flit/releases). Running it by hand with `snapshots` set also renders screen snapshots.
 
-For local builds, work in the `windows` folder of MOST-Project (the code shared with Android is in `../shared`) and use Flutter 3.32.8 and Visual Studio with Desktop development with C++:
+For local builds, work in the `windows` folder of the Flit repository (the code shared with Android is in `../shared`) and use Flutter 3.32.8 and Visual Studio with Desktop development with C++:
 
 ```powershell
 # NASM (nasm.exe) must be on PATH

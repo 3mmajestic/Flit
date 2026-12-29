@@ -1,11 +1,13 @@
 part of 'main.dart';
 
 // Beta updates are published as pre-releases of the public
-// MOST-Project repository (until 0.1.28 / 0.3.30: MOST-Website). MOST asks GitHub for the release list only when
+// 3mmajestic/Flit repository, called MOST-Project until 0.4.0-beta. GitHub
+// names the files by the current repository name, and only that is accepted.
+// MOST asks GitHub for the release list only when
 // the user checks for updates or enables the startup check. Android installs
 // an update only if the APK carries the same signing key as this app.
-const updateFeed = 'https://api.github.com/repos/3mmajestic/MOST-Project/releases?per_page=30';
-const updateDownloads = 'https://github.com/3mmajestic/MOST-Project/releases/download/';
+const updateFeed = 'https://api.github.com/repos/3mmajestic/Flit/releases?per_page=30';
+const updateDownloads = 'https://github.com/3mmajestic/Flit/releases/download/';
 const maxUpdateBytes = 300 * 1024 * 1024;
 final _updateTag = RegExp(r'^android-(\d{1,3}\.\d{1,3}\.\d{1,3}(?:-[a-z0-9]{1,12})?)-b(\d{1,9})$');
 
@@ -214,7 +216,7 @@ extension _Updates on MostHomeState {
     final size = next == null ? '' : sizeLabel(next.size);
     final label = next == null ? '' : '${next.version} (build ${next.build})';
     return switch (u.phase) {
-      UpdatePhase.idle => tr('Wersje beta z GitHuba (MOST-Project).', 'Beta versions from GitHub (MOST-Project).'),
+      UpdatePhase.idle => tr('Wersje beta z GitHuba (3mmajestic/Flit).', 'Beta versions from GitHub (3mmajestic/Flit).'),
       UpdatePhase.checking => tr('Sprawdzanie…', 'Checking…'),
       UpdatePhase.current => tr('Masz najnowszą wersję.', 'You have the latest version.'),
       UpdatePhase.available => tr('Dostępna $label · $size', '$label is available · $size'),

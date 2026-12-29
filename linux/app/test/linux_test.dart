@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:most/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const _downloads = 'https://github.com/3mmajestic/MOST-Project/releases/download/';
+const _downloads = 'https://github.com/3mmajestic/Flit/releases/download/';
 
 Map<String, Object?> _release(String tag, String file, {bool draft = false, String base = _downloads}) => {
   'tag_name': tag,
