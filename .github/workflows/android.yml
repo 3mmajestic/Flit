@@ -135,17 +135,12 @@ jobs:
                       </intent-filter>
           """
           manifest = manifest.replace("</activity>", share + "</activity>", 1)
-          # The QR scanner brings Google's sender of usage statistics. Without these
-          # entries it finds no destination and drops every event unsent.
-          sender = "com.google.android.datatransport.runtime."
-          removed = "".join(f'    <{tag} android:name="{sender}{name}" tools:node="remove" />\n' for tag, name in (
-              ("service", "backends.TransportBackendDiscovery"),
-              ("service", "scheduling.jobscheduling.JobInfoSchedulerService"),
-              ("receiver", "scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver"),
-          ))
-          if "xmlns:tools" not in manifest:
-              manifest = manifest.replace("<manifest", '<manifest xmlns:tools="http://schemas.android.com/tools"', 1)
-          manifest = manifest.replace("</application>", removed + "</application>", 1)
+          # The QR scanner brings Google's sender of usage statistics. Without this entry
+          # it finds no destination: new events are dropped, and its worker, which stays,
+          # deletes the ones an older version left waiting.
+          sender = "com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+          manifest = manifest.replace("<manifest", '<manifest xmlns:tools="http://schemas.android.com/tools"', 1)
+          manifest = manifest.replace("</application>", f'    <service android:name="{sender}" tools:node="remove" />\n</application>', 1)
           # Keep local preferences, diagnostics and transfer history out of automatic backups.
           manifest = re.sub(r'\s+android:allowBackup="[^"]*"', '', manifest)
           manifest = manifest.replace("<application", '<application android:allowBackup="false"', 1)
@@ -266,9 +261,12 @@ jobs:
           aapt="$(find "$ANDROID_HOME/build-tools" -name aapt2 -type f | sort -V | tail -1)"
           "$aapt" dump xmltree --file AndroidManifest.xml generated/build/app/outputs/flutter-apk/app-release.apk > manifest.txt
           # Our own service has to be there, or the dump is not the real manifest.
-          grep -q "pl.majestic.most.MostTransferService" manifest.txt
-          if grep -i "datatransport" manifest.txt; then
-            echo "::error::Google's sender of usage statistics is back in the APK."
+          grep -Fq "pl.majestic.most.MostTransferService" manifest.txt
+          # 1 means "not found"; 0 is a match and 2 a failed read.
+          found=0
+          grep -E "TransportBackendDiscovery|CctBackendFactory" manifest.txt || found=$?
+          if [ "$found" -ne 1 ]; then
+            echo "::error::Google's sender of usage statistics is back in the APK, or the check failed."
             exit 1
           fi
 
