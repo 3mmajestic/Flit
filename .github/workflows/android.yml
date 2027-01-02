@@ -16,7 +16,8 @@ on:
 
 concurrency:
   group: most-android-${{ github.ref }}
-  cancel-in-progress: true
+  # A started publication is never cut short by the next build.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
@@ -27,12 +28,6 @@ jobs:
     # e.g. ["self-hosted","Linux","X64"] for a runner in WSL), or GitHub's own.
     runs-on: ${{ fromJSON(vars.ANDROID_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 45
-    outputs:
-      signed: ${{ steps.package.outputs.signed }}
-      name: ${{ steps.package.outputs.name }}
-      tag: ${{ steps.package.outputs.tag }}
-      version: ${{ steps.package.outputs.version }}
-      build: ${{ steps.package.outputs.build }}
     # The Android app lives in android/; the code shared with Windows in shared/.
     defaults:
       run:
@@ -186,73 +181,9 @@ jobs:
             echo "SNAP_END"
           done
 
-      - name: Configure production upload-key signing when secrets are available
-        id: signing
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        shell: bash
-        run: |
-          if [[ -z "$ANDROID_KEYSTORE_BASE64" || -z "$ANDROID_KEYSTORE_PASSWORD" || -z "$ANDROID_KEY_ALIAS" || -z "$ANDROID_KEY_PASSWORD" ]]; then
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Upload-key secrets are not configured. Building a development APK with the generated debug key."
-            exit 0
-          fi
-
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > generated/android/app/most-upload-key.jks
-
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-
-          path = Path("generated/android/app/build.gradle.kts")
-          gradle = path.read_text(encoding="utf-8")
-
-          # A pasted secret can end with a line break; none of these values does.
-          signing = """    signingConfigs {
-                  create("release") {
-                      storeFile = file("most-upload-key.jks")
-                      storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")?.trim()
-                      keyAlias = System.getenv("ANDROID_KEY_ALIAS")?.trim()
-                      keyPassword = System.getenv("ANDROID_KEY_PASSWORD")?.trim()
-                  }
-              }
-
-          """
-          if 'create("release")' not in gradle:
-              gradle = gradle.replace("android {", "android {\n" + signing, 1)
-
-          debug_line = 'signingConfig = signingConfigs.getByName("debug")'
-          release_line = 'signingConfig = signingConfigs.getByName("release")'
-          if debug_line in gradle:
-              gradle = gradle.replace(debug_line, release_line, 1)
-          elif release_line not in gradle:
-              match = re.search(r'(buildTypes\s*\{\s*release\s*\{)', gradle)
-              if match:
-                  gradle = gradle[:match.end()] + "\n            " + release_line + gradle[match.end():]
-              else:
-                  marker = "\nflutter {"
-                  if marker not in gradle:
-                      raise SystemExit("Could not locate Flutter Gradle block to configure release signing")
-                  gradle = gradle.replace(
-                      marker,
-                      '\nbuildTypes {\n    getByName("release") {\n        ' + release_line + '\n    }\n}\n' + marker,
-                      1,
-                  )
-
-          path.write_text(gradle, encoding="utf-8")
-          PY
-
-          echo "ready=true" >> "$GITHUB_OUTPUT"
-
+      # Signed with a debug key made on the spot; the job "sign" replaces it.
       - name: Build Android APK
         working-directory: android/generated
-        env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: flutter build apk --release
 
       - name: Check that the scanner cannot send usage statistics
@@ -270,75 +201,81 @@ jobs:
             exit 1
           fi
 
-      - name: Build Google Play Android App Bundle
-        if: steps.signing.outputs.ready == 'true'
-        working-directory: android/generated
-        env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: flutter build appbundle --release
-
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: MOST-Android-build
-          path: |
-            android/generated/build/app/outputs/flutter-apk/app-release.apk
-            android/generated/build/app/outputs/bundle/release/app-release.aab
-          if-no-files-found: warn
+          path: android/generated/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
           retention-days: 14
 
-      - name: Show APK signing certificate
-        continue-on-error: true
-        shell: bash
-        run: |
-          signer="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
-          echo "apksigner: $signer"
-          "$signer" verify --print-certs generated/build/app/outputs/flutter-apk/app-release.apk 2>&1 | head -20
-
-      # The update has to carry the key of the installed app, or Android refuses
-      # it. The fingerprint is public: anyone can read it from an APK.
-      - name: Check the key and prepare the update
+  # Signs the finished package. A job of its own, always on GitHub's machine: it
+  # runs no code of the packages the app is built with, so none of it can reach
+  # the key. Started by hand on a branch it signs a test package.
+  sign:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      signed: ${{ steps.sign.outputs.signed }}
+      name: ${{ steps.package.outputs.name }}
+      tag: ${{ steps.package.outputs.tag }}
+      version: ${{ steps.package.outputs.version }}
+      build: ${{ steps.package.outputs.build }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: MOST-Android-build
+          path: dist
+      - name: Name the package
         id: package
-        if: steps.signing.outputs.ready == 'true'
-        shell: bash
         run: |
-          expected="8c2597d06b5c87acbce681aa70bc5d3a2ba76880cbc6fb12fb1faa1869cf122c"
-          built="generated/build/app/outputs/flutter-apk/app-release.apk"
-          signer="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
-          "$signer" verify --print-certs "$built" > certs.txt
-          if ! grep -qi "certificate SHA-256 digest: $expected" certs.txt; then
-            echo "::error::The APK is not signed with the Flit key. Check the ANDROID_ secrets."
-            exit 1
-          fi
-          full="$(sed -n 's/^version: *//p' app/pubspec.yaml | tr -d '\r')"
+          full="$(sed -n 's/^version: *//p' android/app/pubspec.yaml | tr -d '\r')"
           version="${full%%+*}"
           build="${full##*+}"
-          name="MOST-Android-${version}-b${build}.apk"
-          cp "$built" "$name"
-          sha256sum "$name" > "$name.sha256"
+          # The same form as _updateTag in lib/updater.dart: the installed apps
+          # ignore a release with any other tag.
+          [[ "$version" =~ ^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}(-[a-z0-9]{1,12})?$ && "$build" =~ ^[0-9]{1,9}$ ]] ||
+            { echo "::error::The updaters do not accept version $version, build $build."; exit 1; }
           {
-            echo "name=$name"
+            echo "name=MOST-Android-${version}-b${build}.apk"
             echo "tag=android-${version}-b${build}"
             echo "version=$version"
             echo "build=$build"
-            echo "signed=true"
           } >> "$GITHUB_OUTPUT"
-
-      - name: Keep the signed APK for the release
-        if: steps.package.outputs.signed == 'true'
+      - name: Sign
+        id: sign
+        env:
+          NAME: ${{ steps.package.outputs.name }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [[ -z "$ANDROID_KEYSTORE_BASE64" || -z "$ANDROID_KEYSTORE_PASSWORD" || -z "$ANDROID_KEY_ALIAS" || -z "$ANDROID_KEY_PASSWORD" ]]; then
+            echo "::notice::The signing key is not configured. The APK keeps the debug key and is not published."
+            exit 0
+          fi
+          cd dist
+          bash ../android/app/sign.sh app-release.apk "$NAME"
+          sha256sum "$NAME" > "$NAME.sha256"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+      - name: Keep the signed package for the release
+        if: steps.sign.outputs.signed == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: MOST-Android-release
-          path: android/${{ steps.package.outputs.name }}*
+          path: dist/${{ steps.package.outputs.name }}*
           if-no-files-found: error
           retention-days: 7
 
-  # Publishes the signed APK here, in MOST-Project. A job of its own: it runs
+  # Publishes the signed APK here, in this repository. A job of its own: it runs
   # no other code, and only it may write to the repository.
   publish:
-    needs: build
-    if: needs.build.outputs.signed == 'true' && github.ref == 'refs/heads/main'
+    needs: sign
+    if: needs.sign.outputs.signed == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -350,10 +287,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          NAME: ${{ needs.build.outputs.name }}
-          TAG: ${{ needs.build.outputs.tag }}
-          VERSION: ${{ needs.build.outputs.version }}
-          BUILD: ${{ needs.build.outputs.build }}
+          NAME: ${{ needs.sign.outputs.name }}
+          TAG: ${{ needs.sign.outputs.tag }}
+          VERSION: ${{ needs.sign.outputs.version }}
+          BUILD: ${{ needs.sign.outputs.build }}
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "::notice::$TAG already exists. Bump the version to publish an update."

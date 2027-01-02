@@ -44,12 +44,12 @@ To create the Base64 value locally:
 base64 -w 0 most-upload-key.jks
 ```
 
-The CI workflow creates a signed APK and Android App Bundle only when all four secrets are present. Without them, it builds a debug-key-signed APK for development testing only.
+The CI workflow signs the APK, in a job of its own, only when all four secrets are present. Without them, it builds a debug-key-signed APK for development testing only.
 
 ## Google Play preparation
 
 - [ ] Create/verify the Play Console developer account.
-- [ ] Enable Play App Signing and upload the signed AAB from CI.
+- [ ] Enable Play App Signing, add a signed Android App Bundle to the CI workflow and upload it.
 - [ ] Complete the Data safety form accurately.
 - [ ] Complete the content rating questionnaire.
 - [ ] Provide a privacy policy URL and support contact.

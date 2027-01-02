@@ -13,19 +13,14 @@ permissions:
   contents: read
 concurrency:
   group: most-windows-${{ github.ref }}
-  cancel-in-progress: true
+  # A started publication is never cut short by the next build.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   build:
     # A runner on the owner's computer (repository variable WINDOWS_RUNS_ON,
     # e.g. ["self-hosted","Windows","X64"]), or GitHub's own when it is unset.
     runs-on: ${{ fromJSON(vars.WINDOWS_RUNS_ON || '"windows-2022"') }}
     timeout-minutes: 30
-    outputs:
-      signed: ${{ steps.package.outputs.signed }}
-      name: ${{ steps.package.outputs.name }}
-      tag: ${{ steps.package.outputs.tag }}
-      version: ${{ steps.package.outputs.version }}
-      build: ${{ steps.package.outputs.build }}
     # The Windows app lives in windows/; the code shared with Android in shared/.
     defaults:
       run:
@@ -122,88 +117,87 @@ jobs:
           foreach ($dll in Imports) {
             if (-not (Test-Path (Join-Path $release $dll))) { throw "$dll is imported but not shipped." }
           }
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: MOST-Windows-dev
-          path: windows/generated/build/windows/x64/runner/Release/
-          if-no-files-found: error
-          retention-days: 7
-
-      # Signs the package with the MOST upload key (the Android keystore,
-      # added here as UPDATE_KEYSTORE_BASE64 and UPDATE_KEYSTORE_PASSWORD).
-      # The private key only exists in this job's temporary folder.
-      - name: Package and sign development update
-        id: package
+      - name: Package
         shell: bash
-        env:
-          KEY_BASE64: ${{ secrets.UPDATE_KEYSTORE_BASE64 }}
-          KEY_PASSWORD: ${{ secrets.UPDATE_KEYSTORE_PASSWORD }}
         run: |
           version="$(sed -n "s/^const appVersion = '\(.*\)';/\1/p" app/lib/main.dart)"
           build="$(sed -n 's/^const appBuild = \([0-9]*\);/\1/p' app/lib/main.dart)"
           name="MOST-Windows-${version}-b${build}.zip"
           (cd generated/build/windows/x64/runner/Release && 7z a -tzip "$OLDPWD/$name" . > /dev/null)
-          sha256sum "$name" > "$name.sha256"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: MOST-Windows-dev
+          path: windows/MOST-Windows-*.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  # Signs the finished package. A job of its own, always on GitHub's machine: it
+  # runs no code of the packages the app is built with, so none of it can reach
+  # the key. Started by hand on a branch it signs a test package.
+  sign:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      signed: ${{ steps.sign.outputs.signed }}
+      name: ${{ steps.package.outputs.name }}
+      tag: ${{ steps.package.outputs.tag }}
+      version: ${{ steps.package.outputs.version }}
+      build: ${{ steps.package.outputs.build }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: MOST-Windows-dev
+          path: dist
+      - name: Name the package
+        id: package
+        run: |
+          version="$(sed -n "s/^const appVersion = '\(.*\)';/\1/p" windows/app/lib/main.dart)"
+          build="$(sed -n 's/^const appBuild = \([0-9]*\);/\1/p' windows/app/lib/main.dart)"
+          # The same form as _updateTag in lib/updater.dart: the installed apps
+          # ignore a release with any other tag.
+          [[ "$version" =~ ^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}(-[a-z0-9]{1,12})?$ && "$build" =~ ^[0-9]{1,9}$ ]] ||
+            { echo "::error::The updaters do not accept version $version, build $build."; exit 1; }
           {
-            echo "name=$name"
+            echo "name=MOST-Windows-${version}-b${build}.zip"
             echo "tag=windows-${version}-b${build}"
             echo "version=$version"
             echo "build=$build"
           } >> "$GITHUB_OUTPUT"
+      # The key is the MOST upload key, the same as in the Android keystore.
+      - name: Sign
+        id: sign
+        env:
+          NAME: ${{ steps.package.outputs.name }}
+          VERSION: ${{ steps.package.outputs.version }}
+          BUILD: ${{ steps.package.outputs.build }}
+          KEY_BASE64: ${{ secrets.UPDATE_KEYSTORE_BASE64 }}
+          KEY_PASSWORD: ${{ secrets.UPDATE_KEYSTORE_PASSWORD }}
+        run: |
           if [[ -z "$KEY_BASE64" || -z "$KEY_PASSWORD" ]]; then
-            echo "::notice::Update signing key is not configured. The package is neither signed nor published."
-            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::The signing key is not configured. The package is neither signed nor published."
             exit 0
           fi
-          umask 077
-          key="$RUNNER_TEMP/most-update"
-          printf '%s' "$KEY_BASE64" | tr -d '\r\n ' | base64 -d > "$key.p12"
-          openssl version
-          # A pasted secret can end with a line break; the keystore password does not.
-          KEY_PASSWORD="$(printf '%s' "$KEY_PASSWORD" | tr -d '\r\n')"
-          export KEY_PASSWORD
-          # Java 24+ protects PKCS#12 files with PBMAC1, which older OpenSSL builds
-          # cannot verify. The key itself is still decrypted with the password, so
-          # a wrong password fails at the next check.
-          if ! openssl pkcs12 -in "$key.p12" -passin env:KEY_PASSWORD -nocerts -nodes -out "$key.pem" 2>/dev/null; then
-            openssl pkcs12 -in "$key.p12" -passin env:KEY_PASSWORD -nocerts -nodes -nomacver -out "$key.pem"
-          fi
-          grep -q "PRIVATE KEY" "$key.pem" || { echo "::error::Could not decrypt the update key. Check UPDATE_KEYSTORE_PASSWORD."; exit 1; }
-          openssl pkey -in "$key.pem" -pubout -out "$key.pub.pem"
-          openssl pkey -in "$key.pem" -pubout -outform DER -out "$key.pub.der"
-          openssl dgst -sha256 -sign "$key.pem" -out "$name.sig" "$name"
-          # Signed release manifest: binds the package to its version and build,
-          # so an older signed package cannot be offered again as a newer one.
-          printf 'product=MOST-Windows\nversion=%s\nbuild=%s\nfile=%s\nsha256=%s\n' \
-            "$version" "$build" "$name" "$(sha256sum "$name" | cut -d' ' -f1)" > "$name.release"
-          openssl dgst -sha256 -sign "$key.pem" -out "$name.release.sig" "$name.release"
-          rm -f "$key.pem" "$key.p12"
-          openssl dgst -sha256 -verify "$key.pub.pem" -signature "$name.sig" "$name"
-          openssl dgst -sha256 -verify "$key.pub.pem" -signature "$name.release.sig" "$name.release"
-          public="$(python -c 'import sys; print(open(sys.argv[1], "rb").read().hex())' "$key.pub.der")"
-          echo "UPDATE_PUBLIC_KEY_HEX=$public"
-          expected="$(sed -n "s/^const updatePublicKey = '\([0-9a-f]*\)';/\1/p" app/lib/updater.dart)"
-          if [[ "$public" != "$expected" ]]; then
-            echo "::warning::updatePublicKey in app/lib/updater.dart does not match the signing key. Not publishing."
-            echo "signed=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
+          cd dist
+          bash ../windows/app/sign.sh "$NAME" "$VERSION" "$BUILD"
           echo "signed=true" >> "$GITHUB_OUTPUT"
-
       - name: Keep the signed package for the release
-        if: steps.package.outputs.signed == 'true'
+        if: steps.sign.outputs.signed == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: MOST-Windows-release
-          path: windows/${{ steps.package.outputs.name }}*
+          path: dist/${{ steps.package.outputs.name }}*
           if-no-files-found: error
           retention-days: 7
 
-  # Publishes the signed package here, in MOST-Project. A job of its own: it
-  # runs no other code, and only it may write to the repository.
+  # Publishes the signed package here, in this repository. A job of its own: it runs
+  # no other code, and only it may write to the repository.
   publish:
-    needs: build
-    if: needs.build.outputs.signed == 'true' && github.ref == 'refs/heads/main'
+    needs: sign
+    if: needs.sign.outputs.signed == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -215,10 +209,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          NAME: ${{ needs.build.outputs.name }}
-          TAG: ${{ needs.build.outputs.tag }}
-          VERSION: ${{ needs.build.outputs.version }}
-          BUILD: ${{ needs.build.outputs.build }}
+          NAME: ${{ needs.sign.outputs.name }}
+          TAG: ${{ needs.sign.outputs.tag }}
+          VERSION: ${{ needs.sign.outputs.version }}
+          BUILD: ${{ needs.sign.outputs.build }}
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "::notice::$TAG already exists. Bump appVersion and appBuild to publish an update."

@@ -36,7 +36,7 @@ The version history of each build is in the app under **Settings → About → C
 
 GitHub Actions runs Flutter analysis and tests, then builds a release-mode APK signed with the stable Flit key from the repository secrets and publishes it as a pre-release in [Releases](https://github.com/3mmajestic/Flit/releases). Without those secrets the APK is signed with a debug key and is only for local testing.
 
-Run the workflow from **Actions → Flit Android · CI and release build → Run workflow** and download the `MOST-Android-build` artifact.
+Run the workflow from **Actions → MOST Android · CI and release build → Run workflow** and download the `MOST-Android-release` artifact. `MOST-Android-build` is the same app before signing, with a debug key: it does not install over Flit.
 
 Work in the `android` folder of the Flit repository (the code shared with Windows is in `../shared`). Local prerequisites: Flutter 3.32.8, Android SDK and Java 17.
 
@@ -71,9 +71,9 @@ A Play Store release must be signed with a private upload key. Create an upload 
 - `ANDROID_KEY_ALIAS` — key alias.
 - `ANDROID_KEY_PASSWORD` — key password.
 
-Never commit the keystore, passwords or signing properties to the repository. When all four secrets are present, the workflow signs the APK and creates a signed Android App Bundle (`.aab`). Without them, it creates only a development APK.
+Never commit the keystore, passwords or signing properties to the repository. When all four secrets are present, a separate job of the workflow signs the finished APK. Without them, there is only a development APK. The workflow does not build an Android App Bundle (`.aab`), which Google Play needs.
 
-Before publishing, confirm the permanent application ID (`pl.majestic.most`), create a Play Console developer account, configure Play App Signing, complete the Data safety and content-rating forms, provide a privacy policy and store listing, and test the signed App Bundle through an internal testing track. The application ID should be treated as permanent once published.
+Before publishing, confirm the permanent application ID (`pl.majestic.most`), create a Play Console developer account, configure Play App Signing, complete the Data safety and content-rating forms, provide a privacy policy and store listing, add a signed App Bundle to the build and test it through an internal testing track. The application ID should be treated as permanent once published.
 
 ## Network, privacy and limitations
 

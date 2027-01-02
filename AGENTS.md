@@ -84,6 +84,7 @@ Numer wersji jest wspólny dla Windows, Androida i Linuksa, a numer build każda
 - `windows.yml` i `android.yml`: pełny build po zmianach na `main` w folderze danej platformy, w `shared/` lub w samym workflow. Publikują tylko podpisaną paczkę z nowym tagiem, jako pre-release. Starych wydań nie kasują.
 - `ios.yml`: analiza, testy w symulatorze i niepodpisana paczka prototypu po pushu na gałąź `claude/ios-…` albo ręcznie. Nic nie publikuje i nie używa kluczy. Gdy GitHub nie ma wolnego Maca, te same kroki robi `codemagic.yaml` na codemagic.io, tylko ręcznie. Zmieniaj oba pliki razem.
 - `linux.yml`: build, testy i instalacja paczki na pięciu systemach po pushu na każdą gałąź. Klucz podpisu widzi tylko zadanie `publish` na `main`.
-- Uruchomione ręcznie z gałęzi `windows.yml` i `android.yml` nie publikują, ale mają dostęp do kluczy podpisu.
+- W `windows.yml` i `android.yml` klucz podpisu widzi tylko zadanie `sign`. Nie uruchamia ono bibliotek aplikacji, tylko `sign.sh` danej platformy, zawsze na maszynie GitHuba. Nie dodawaj kluczy do zadania `build`.
+- Uruchomione ręcznie z gałęzi `windows.yml` i `android.yml` podpisują paczkę próbną, ale jej nie publikują.
 - Akcje są przypięte do commitów, z `persist-credentials: false`. Tak zostaw.
 - Nie włączaj własnego runnera, bo repozytorium jest publiczne.
