@@ -36,7 +36,7 @@ Historia zmian każdej wersji jest w aplikacji: **Ustawienia → O aplikacji →
 
 GitHub Actions uruchamia analizę i testy Flutter, buduje APK w trybie release podpisany stałym kluczem Flit z sekretów repozytorium i publikuje go jako wersję beta w [Releases](https://github.com/3mmajestic/Flit/releases). Bez tych sekretów APK jest podpisany kluczem debug i służy tylko do testów lokalnych.
 
-Uruchom workflow w **Actions → Flit Android · CI and release build → Run workflow** i pobierz artefakt `MOST-Android-build`.
+Uruchom workflow w **Actions → MOST Android · CI and release build → Run workflow** i pobierz artefakt `MOST-Android-release`. `MOST-Android-build` to ta sama aplikacja przed podpisaniem, z kluczem debug: nie zainstaluje się na Flit.
 
 Pracuj w folderze `android` repozytorium Flit (kod wspólny z Windows jest w `../shared`). Lokalnie potrzebujesz Flutter 3.32.8, Android SDK i Java 17.
 
@@ -71,9 +71,9 @@ Wydanie w Google Play musi być podpisane prywatnym kluczem upload. Utwórz keys
 - `ANDROID_KEY_ALIAS` — alias klucza.
 - `ANDROID_KEY_PASSWORD` — hasło klucza.
 
-Nigdy nie commituj keystore, haseł ani plików z danymi podpisywania do repozytorium. Po skonfigurowaniu wszystkich czterech sekretów workflow podpisze APK i utworzy podpisany pakiet Android App Bundle (`.aab`). Bez nich powstanie wyłącznie testowy APK.
+Nigdy nie commituj keystore, haseł ani plików z danymi podpisywania do repozytorium. Po skonfigurowaniu wszystkich czterech sekretów gotowy APK podpisze osobne zadanie workflow. Bez nich powstanie wyłącznie testowy APK. Workflow nie buduje pakietu Android App Bundle (`.aab`), którego wymaga Google Play.
 
-Przed publikacją należy potwierdzić docelowy identyfikator aplikacji (`pl.majestic.most`), założyć konto deweloperskie Play Console, skonfigurować Play App Signing, wypełnić formularze Data safety i klasyfikacji treści, przygotować politykę prywatności i stronę aplikacji oraz przetestować podpisany App Bundle w kanale testów wewnętrznych. Identyfikator aplikacji należy traktować jako stały po pierwszej publikacji.
+Przed publikacją należy potwierdzić docelowy identyfikator aplikacji (`pl.majestic.most`), założyć konto deweloperskie Play Console, skonfigurować Play App Signing, wypełnić formularze Data safety i klasyfikacji treści, przygotować politykę prywatności i stronę aplikacji dodać do kompilacji podpisany App Bundle i przetestować go w kanale testów wewnętrznych. Identyfikator aplikacji należy traktować jako stały po pierwszej publikacji.
 
 ## Sieć, prywatność i ograniczenia
 
