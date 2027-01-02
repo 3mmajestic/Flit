@@ -73,7 +73,7 @@ Wydanie w Google Play musi być podpisane prywatnym kluczem upload. Utwórz keys
 
 Nigdy nie commituj keystore, haseł ani plików z danymi podpisywania do repozytorium. Po skonfigurowaniu wszystkich czterech sekretów gotowy APK podpisze osobne zadanie workflow. Bez nich powstanie wyłącznie testowy APK. Workflow nie buduje pakietu Android App Bundle (`.aab`), którego wymaga Google Play.
 
-Przed publikacją należy potwierdzić docelowy identyfikator aplikacji (`pl.majestic.most`), założyć konto deweloperskie Play Console, skonfigurować Play App Signing, wypełnić formularze Data safety i klasyfikacji treści, przygotować politykę prywatności i stronę aplikacji dodać do kompilacji podpisany App Bundle i przetestować go w kanale testów wewnętrznych. Identyfikator aplikacji należy traktować jako stały po pierwszej publikacji.
+Przed publikacją należy potwierdzić docelowy identyfikator aplikacji (`pl.majestic.most`), założyć konto deweloperskie Play Console, skonfigurować Play App Signing, wypełnić formularze Data safety i klasyfikacji treści, przygotować politykę prywatności i stronę aplikacji, dodać do kompilacji podpisany App Bundle i przetestować go w kanale testów wewnętrznych. Identyfikator aplikacji należy traktować jako stały po pierwszej publikacji.
 
 ## Sieć, prywatność i ograniczenia
 

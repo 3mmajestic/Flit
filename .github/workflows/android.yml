@@ -235,7 +235,10 @@ jobs:
           full="$(sed -n 's/^version: *//p' android/app/pubspec.yaml | tr -d '\r')"
           version="${full%%+*}"
           build="${full##*+}"
-          [[ "$version" =~ ^[0-9a-z.-]+$ && "$build" =~ ^[0-9]+$ ]]
+          # The same form as _updateTag in lib/updater.dart: the installed apps
+          # ignore a release with any other tag.
+          [[ "$version" =~ ^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}(-[a-z0-9]{1,12})?$ && "$build" =~ ^[0-9]{1,9}$ ]] ||
+            { echo "::error::The updaters do not accept version $version, build $build."; exit 1; }
           {
             echo "name=MOST-Android-${version}-b${build}.apk"
             echo "tag=android-${version}-b${build}"
