@@ -52,21 +52,23 @@ jobs:
           flutter create --platforms=windows --project-name most --org pl.majestic --no-pub generated
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & ./app/windows/setup.ps1
+      # Exactly the packages of app/pubspec.lock, checked against its checksums.
       - name: Dependencies
         working-directory: windows/generated
-        run: flutter pub add file_picker:8.3.7 desktop_drop:0.5.0 shared_preferences:2.5.3 cryptography:2.7.0 webcrypto:0.6.0 ffi:2.2.0 window_manager:0.5.1 qr_flutter:4.1.0
+        run: flutter pub get --enforce-lockfile
       - name: Analyze
         working-directory: windows/generated
         run: flutter analyze
       - name: Install NASM for BoringSSL
         shell: pwsh
         run: |
-          # A self-hosted runner may have NASM already.
-          if (-not (Test-Path 'C:\Program Files\NASM\nasm.exe') -and -not (Get-Command nasm -ErrorAction SilentlyContinue)) {
-            choco install nasm -y --no-progress
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
-          "C:\Program Files\NASM" >> $env:GITHUB_PATH
+          # Always this version, also when the runner has another one. The
+          # folder goes first in PATH.
+          choco install nasm --version=3.2.0 --allow-downgrade -y --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & 'C:\Program Files\NASM\nasm.exe' -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          'C:\Program Files\NASM' >> $env:GITHUB_PATH
       - name: Build native AES library for tests
         working-directory: windows/generated
         run: dart run webcrypto:setup

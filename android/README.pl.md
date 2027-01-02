@@ -42,7 +42,7 @@ Pracuj w folderze `android` repozytorium Flit (kod wspólny z Windows jest w `..
 
 ```bash
 flutter create --platforms=android --project-name most --org pl.majestic --no-pub generated
-cp app/pubspec.yaml generated/pubspec.yaml
+cp app/pubspec.yaml app/pubspec.lock generated/
 cat ../shared/fonts/fonts.yaml >> generated/pubspec.yaml
 mkdir -p generated/fonts && cp ../shared/fonts/*.ttf ../shared/fonts/*.txt generated/fonts/
 cp app/analysis_options.yaml generated/analysis_options.yaml
@@ -53,7 +53,7 @@ cp app/android/*.kt generated/android/app/src/main/kotlin/pl/majestic/most/
 cp -R app/android/res/. generated/android/app/src/main/res/
 # Zastosuj także blok Pythona konfigurujący manifest i Gradle z .github/workflows/android.yml
 cd generated
-flutter pub get
+flutter pub get --enforce-lockfile
 flutter analyze
 dart run webcrypto:setup
 flutter test

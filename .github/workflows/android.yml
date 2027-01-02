@@ -67,7 +67,7 @@ jobs:
       - name: Add MOST app sources, Android integration and launcher icon
         shell: bash
         run: |
-          cp app/pubspec.yaml generated/pubspec.yaml
+          cp app/pubspec.yaml app/pubspec.lock generated/
           # The letters of the interface (shared/fonts).
           cat ../shared/fonts/fonts.yaml >> generated/pubspec.yaml
           mkdir -p generated/fonts
@@ -157,9 +157,10 @@ jobs:
           gradle_path.write_text(gradle, encoding="utf-8")
           PY
 
+      # Exactly the packages of app/pubspec.lock, checked against its checksums.
       - name: Resolve dependencies
         working-directory: android/generated
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
       - name: Analyze
         working-directory: android/generated

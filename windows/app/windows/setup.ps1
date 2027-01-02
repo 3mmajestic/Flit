@@ -31,7 +31,10 @@ $entry.Replace('L"most"', 'L"Flit"') | Set-Content $main -Encoding utf8
 $rc = Join-Path $runner 'Runner.rc'
 $info = Get-Content $rc -Raw
 $described = $info -replace '(VALUE "FileDescription", )"most"', '$1"Flit"'
-if ($described -eq $info) { throw 'The Flutter Windows resource template changed. Review the Flit description.' }
+# "Flit" is already there when this script runs again on the same project.
+if (-not $described.Contains('VALUE "FileDescription", "Flit"')) {
+  throw 'The Flutter Windows resource template changed. Review the Flit description.'
+}
 Set-Content $rc -Value $described -Encoding utf8
 Copy-Item app/windows/most_shell.h $runner -Force
 Copy-Item app/windows/most_clipboard.h $runner -Force
@@ -41,11 +44,10 @@ Copy-Item app/test/*.dart generated/test/ -Force
 # The code shared with Android (shared/).
 Copy-Item ../shared/lib/*.dart generated/lib/ -Force
 Copy-Item ../shared/test/*.dart generated/test/ -Force
-# The letters of the interface. The template's pubspec ends with "flutter:".
+# The packages, with the exact versions and checksums of pubspec.lock.
+Copy-Item app/pubspec.yaml, app/pubspec.lock generated/ -Force
+# The letters of the interface. Our pubspec ends with "flutter:".
 New-Item -ItemType Directory generated/fonts -Force | Out-Null
 Copy-Item ../shared/fonts/*.ttf, ../shared/fonts/*.txt generated/fonts/ -Force
-$pubspec = Get-Content generated/pubspec.yaml -Raw
-if (-not $pubspec.Contains('uses-material-design: true')) { throw 'The Flutter pubspec template changed. Review the fonts.' }
-if (-not $pubspec.Contains('Bricolage Grotesque')) {
-  $pubspec.TrimEnd() + [Environment]::NewLine + (Get-Content ../shared/fonts/fonts.yaml -Raw) | Set-Content generated/pubspec.yaml -Encoding utf8
-}
+$pubspec = Get-Content app/pubspec.yaml -Raw
+$pubspec.TrimEnd() + [Environment]::NewLine + (Get-Content ../shared/fonts/fonts.yaml -Raw) | Set-Content generated/pubspec.yaml -Encoding utf8

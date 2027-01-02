@@ -49,12 +49,12 @@ if found != 7:
     sys.exit(f'Expected 7 icon sizes, found {found}.')
 PY
 
-# The letters of the interface. The template's pubspec ends with "flutter:".
+# The packages are those of the Windows app, with the exact versions and
+# checksums of pubspec.lock. Then the letters of the interface: our pubspec
+# ends with "flutter:".
+cp "$root"/windows/app/pubspec.yaml "$root"/windows/app/pubspec.lock "$out/"
+cat "$root/shared/fonts/fonts.yaml" >> "$out/pubspec.yaml"
 mkdir -p "$out/fonts"
 cp "$root"/shared/fonts/*.ttf "$root"/shared/fonts/*.txt "$out/fonts/"
-if ! grep -q 'Bricolage Grotesque' "$out/pubspec.yaml"; then
-  once "$out/pubspec.yaml" 'uses-material-design: true'
-  cat "$root/shared/fonts/fonts.yaml" >> "$out/pubspec.yaml"
-fi
 cd "$out"
-flutter pub add file_picker:8.3.7 desktop_drop:0.5.0 shared_preferences:2.5.3 cryptography:2.7.0 webcrypto:0.6.0 ffi:2.2.0 window_manager:0.5.1 qr_flutter:4.1.0
+flutter pub get --enforce-lockfile
