@@ -51,7 +51,7 @@ Kompilację lokalną robi się w folderze `windows` repozytorium Flit (kod wspó
 flutter create --platforms=windows --project-name most --org pl.majestic --no-pub generated
 & ./app/windows/setup.ps1
 Set-Location generated
-flutter pub add file_picker:8.3.7 desktop_drop:0.5.0 shared_preferences:2.5.3 cryptography:2.7.0 webcrypto:0.6.0 ffi:2.2.0 window_manager:0.5.1 qr_flutter:4.1.0
+flutter pub get --enforce-lockfile
 flutter analyze
 dart run webcrypto:setup
 flutter test

@@ -35,14 +35,14 @@ jobs:
         if: matrix.app == 'android'
         run: |
           flutter create --platforms=android --project-name most --org pl.majestic --no-pub generated
-          cp app/pubspec.yaml generated/pubspec.yaml
+          cp app/pubspec.yaml app/pubspec.lock generated/
           cat ../shared/fonts/fonts.yaml >> generated/pubspec.yaml
           mkdir -p generated/fonts
           cp ../shared/fonts/*.ttf ../shared/fonts/*.txt generated/fonts/
           cp app/analysis_options.yaml generated/analysis_options.yaml
           cp app/lib/*.dart ../shared/lib/*.dart generated/lib/
           cp app/test/*.dart ../shared/test/*.dart generated/test/
-          cd generated && flutter pub get
+          cd generated && flutter pub get --enforce-lockfile
       - name: Project (Windows)
         if: matrix.app == 'windows'
         shell: pwsh
@@ -51,7 +51,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & ./app/windows/setup.ps1
           Push-Location generated
-          flutter pub add file_picker:8.3.7 desktop_drop:0.5.0 shared_preferences:2.5.3 cryptography:2.7.0 webcrypto:0.6.0 ffi:2.2.0 window_manager:0.5.1 qr_flutter:4.1.0
+          flutter pub get --enforce-lockfile
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Pop-Location
       - name: Analyze
