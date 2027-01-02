@@ -17,7 +17,7 @@ Flit przesyła pliki i tekst prosto między Twoimi komputerami i telefonami w si
 | Windows 10 i 11 | Beta, aktualizuje się sama | [ZIP](https://3mmajestic.github.io/Flit-Website/download/#windows) |
 | Android | Beta, aktualizuje się sama | [APK](https://3mmajestic.github.io/Flit-Website/download/#android) |
 | Linux (x86-64) | Beta, informuje o nowych wersjach | [DEB albo TAR.GZ](https://3mmajestic.github.io/Flit-Website/download/#linux) |
-| iPhone | Wersja testowa. Działa na prawdziwym iPhonie, ma kilka znanych błędów. Podpisujesz ją i instalujesz samodzielnie, poza App Store | [IPA](https://3mmajestic.github.io/Flit-Website/download/#ios) |
+| iPhone | Wersja testowa. Działa na prawdziwym iPhonie z iOS 26. Podpisujesz ją i instalujesz samodzielnie, poza App Store | [IPA](https://3mmajestic.github.io/Flit-Website/download/#ios) |
 
 ## Jak to działa
 
