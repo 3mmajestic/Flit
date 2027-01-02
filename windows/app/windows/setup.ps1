@@ -31,7 +31,10 @@ $entry.Replace('L"most"', 'L"Flit"') | Set-Content $main -Encoding utf8
 $rc = Join-Path $runner 'Runner.rc'
 $info = Get-Content $rc -Raw
 $described = $info -replace '(VALUE "FileDescription", )"most"', '$1"Flit"'
-if ($described -eq $info) { throw 'The Flutter Windows resource template changed. Review the Flit description.' }
+# "Flit" is already there when this script runs again on the same project.
+if (-not $described.Contains('VALUE "FileDescription", "Flit"')) {
+  throw 'The Flutter Windows resource template changed. Review the Flit description.'
+}
 Set-Content $rc -Value $described -Encoding utf8
 Copy-Item app/windows/most_shell.h $runner -Force
 Copy-Item app/windows/most_clipboard.h $runner -Force
